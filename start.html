@@ -6,6 +6,52 @@
   <title>Start · Runway</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <style>
+    /* Page-only styles for Start. Uses the shared CSS variables from styles.css. */
+    .st-progress { display: flex; gap: 8px; margin: 8px 0 32px; padding: 0; list-style: none; flex-wrap: wrap; }
+    .st-progress li { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--ink-muted); }
+    .st-progress li + li::before { content: ""; width: 32px; height: 1px; background: var(--border); margin-right: 4px; }
+    .st-dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 0.85rem; background: var(--surface); border: 1px solid var(--border); }
+    .st-progress li.is-current { color: var(--ink); font-weight: 600; }
+    .st-progress li.is-current .st-dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .st-progress li.is-done .st-dot { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent); }
+
+    .st-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px; max-width: 720px; }
+    .st-panel[hidden] { display: none; }
+    .st-panel h2 { margin-bottom: 4px; }
+    .st-sub { color: var(--ink-muted); margin: 0 0 24px; }
+
+    .st-field { display: block; margin-bottom: 18px; }
+    .st-field span { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    .st-field input, .st-field select { width: 100%; font: inherit; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--ink); }
+    .st-field input:focus, .st-field select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+    .st-error { color: var(--risk-high); font-size: 0.9rem; margin: -6px 0 14px; }
+
+    .st-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 8px; }
+    .st-source { text-align: left; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .st-source:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .st-source strong { display: block; margin-bottom: 2px; }
+    .st-source small { color: var(--ink-muted); }
+    .st-demo-note { color: var(--ink-muted); font-size: 0.85rem; margin: 12px 0 0; }
+
+    .st-loading { display: flex; align-items: center; gap: 12px; color: var(--ink-muted); padding: 24px 0; }
+    .st-spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--accent-soft); border-top-color: var(--accent); animation: st-spin 0.8s linear infinite; }
+    @keyframes st-spin { to { transform: rotate(360deg); } }
+
+    .st-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 8px 0 24px; }
+    .st-stat { background: var(--bg); border-radius: var(--radius); padding: 16px; }
+    .st-stat p { margin: 0; color: var(--ink-muted); font-size: 0.85rem; }
+    .st-stat strong { display: block; font-size: 1.8rem; letter-spacing: -0.02em; }
+    .st-watch { list-style: none; padding: 0; margin: 0 0 8px; }
+    .st-watch li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+    .st-watch li small { display: block; color: var(--ink-muted); }
+
+    .st-back { font: inherit; background: none; border: none; color: var(--ink-muted); cursor: pointer; padding: 0; margin-left: 4px; }
+    .st-back:hover { color: var(--ink); text-decoration: underline; }
+    button.btn { font: inherit; font-weight: 600; cursor: pointer; }
+
+    @media (max-width: 560px) { .st-stats { grid-template-columns: 1fr; } .st-panel { padding: 22px; } }
+  </style>
 </head>
 <body>
   <nav class="nav">
@@ -20,9 +66,152 @@
   </nav>
 
   <main class="container">
-    <h1>Start</h1>
-    <p class="owner">Owner: TBD</p>
-    <p class="lead">Placeholder: sign in or connect your client list to get started.</p>
+    <h1>Get started</h1>
+    <p class="owner">Owner: Meier Kuepper</p>
+    <p class="lead">Set up Runway in about a minute. Tell us about your firm, connect your client list, and we'll show you who might be drifting away.</p>
+
+    <ol class="st-progress" id="progress">
+      <li data-step="1"><span class="st-dot">1</span>Your firm</li>
+      <li data-step="2"><span class="st-dot">2</span>Connect clients</li>
+      <li data-step="3"><span class="st-dot">3</span>Ready</li>
+    </ol>
+
+    <!-- Step 1: about the advisor -->
+    <section class="st-panel" id="step-1">
+      <h2>Tell us about your firm</h2>
+      <p class="st-sub">We use this to personalize your dashboard and outreach.</p>
+      <form id="firm-form" novalidate>
+        <label class="st-field"><span>Your name</span>
+          <input id="advisor-name" type="text" autocomplete="name" placeholder="e.g. Alex Rivera">
+        </label>
+        <label class="st-field"><span>Firm name</span>
+          <input id="firm-name" type="text" autocomplete="organization" placeholder="e.g. Northbridge Wealth">
+        </label>
+        <label class="st-field"><span>How many clients do you work with?</span>
+          <select id="client-count">
+            <option value="under-50">Fewer than 50</option>
+            <option value="50-100">50 to 100</option>
+            <option value="100-200" selected>100 to 200</option>
+            <option value="200-plus">More than 200</option>
+          </select>
+        </label>
+        <p class="st-error" id="firm-error" hidden>Please add your name and firm name.</p>
+        <button class="btn btn-primary" type="submit">Continue</button>
+      </form>
+    </section>
+
+    <!-- Step 2: connect a client list -->
+    <section class="st-panel" id="step-2" hidden>
+      <h2>Connect your client list</h2>
+      <p class="st-sub">Pick where your clients live. Runway only reads what it needs to spot drift.</p>
+      <div class="st-sources" id="sources">
+        <button class="st-source" data-source="Wealthbox"><strong>Wealthbox</strong><small>Sync contacts and tasks</small></button>
+        <button class="st-source" data-source="Redtail"><strong>Redtail</strong><small>Sync contacts and activities</small></button>
+        <button class="st-source" data-source="a spreadsheet"><strong>Upload a spreadsheet</strong><small>CSV or Excel export</small></button>
+        <button class="st-source" data-source="sample clients"><strong>Try with sample clients</strong><small>Explore with demo data</small></button>
+      </div>
+      <div class="st-loading" id="loading" hidden><span class="st-spinner"></span><span id="loading-text">Connecting…</span></div>
+      <p class="st-demo-note">Demo: every option loads the same sample clients. No real accounts are connected.</p>
+      <p><button class="st-back" data-goto="1">← Back</button></p>
+    </section>
+
+    <!-- Step 3: summary -->
+    <section class="st-panel" id="step-3" hidden>
+      <h2 id="ready-title">You're all set</h2>
+      <p class="st-sub" id="ready-sub"></p>
+      <div class="st-stats" id="ready-stats"></div>
+      <h3>Worth a look first</h3>
+      <ul class="st-watch" id="watch-list"></ul>
+      <div class="actions">
+        <a class="btn btn-primary" href="at-risk-dashboard.html">See who's drifting</a>
+        <button class="btn btn-secondary" data-goto="2">Connect a different list</button>
+      </div>
+    </section>
   </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const data = window.RUNWAY_DATA || { clients: [], advisor: {} };
+      const clients = data.clients || [];
+      let source = "";
+
+      // Remember the advisor between pages, if the browser allows it.
+      const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
+      const load = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+
+      const saved = load("runway_advisor");
+      if (saved) {
+        document.getElementById("advisor-name").value = saved.name || "";
+        document.getElementById("firm-name").value = saved.firm || "";
+        if (saved.clientCount) document.getElementById("client-count").value = saved.clientCount;
+      }
+
+      function goTo(step) {
+        [1, 2, 3].forEach((n) => { document.getElementById("step-" + n).hidden = n !== step; });
+        document.querySelectorAll("#progress li").forEach((li) => {
+          const n = Number(li.dataset.step);
+          li.classList.toggle("is-current", n === step);
+          li.classList.toggle("is-done", n < step);
+        });
+        document.getElementById("loading").hidden = true;
+        document.getElementById("sources").hidden = false;
+      }
+
+      document.querySelectorAll("[data-goto]").forEach((b) =>
+        b.addEventListener("click", () => goTo(Number(b.dataset.goto)))
+      );
+
+      // Step 1 → 2
+      document.getElementById("firm-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("advisor-name").value.trim();
+        const firm = document.getElementById("firm-name").value.trim();
+        document.getElementById("firm-error").hidden = Boolean(name && firm);
+        if (!name || !firm) return;
+        save("runway_advisor", { name, firm, clientCount: document.getElementById("client-count").value });
+        goTo(2);
+      });
+
+      // Step 2 → 3 (pretend to connect, then summarize the sample clients)
+      document.getElementById("sources").addEventListener("click", (e) => {
+        const btn = e.target.closest(".st-source");
+        if (!btn) return;
+        source = btn.dataset.source;
+        document.getElementById("sources").hidden = true;
+        document.getElementById("loading").hidden = false;
+        document.getElementById("loading-text").textContent = "Connecting to " + source + "…";
+        setTimeout(() => { document.getElementById("loading-text").textContent = "Looking for early warning signs…"; }, 700);
+        setTimeout(showSummary, 1500);
+      });
+
+      function showSummary() {
+        const advisor = load("runway_advisor") || {};
+        const firstName = (advisor.name || "").split(" ")[0];
+        // Clients flagged high or medium who haven't already been won back.
+        const atRisk = clients.filter((c) => (c.riskLevel === "high" || c.riskLevel === "medium") && c.status !== "stayed");
+        const notContacted = atRisk.filter((c) => c.status === "not contacted");
+
+        document.getElementById("ready-title").textContent = "You're all set" + (firstName ? ", " + firstName : "");
+        document.getElementById("ready-sub").textContent =
+          "We read " + clients.length + " clients from " + source + (advisor.firm ? " for " + advisor.firm : "") + ".";
+
+        document.getElementById("ready-stats").innerHTML = [
+          ["Clients imported", clients.length],
+          ["Showing warning signs", atRisk.length],
+          ["Not contacted yet", notContacted.length]
+        ].map(([label, n]) => '<div class="st-stat"><p>' + label + "</p><strong>" + n + "</strong></div>").join("");
+
+        const top = atRisk.slice().sort((a, b) => b.riskScore - a.riskScore).slice(0, 3);
+        document.getElementById("watch-list").innerHTML = top.map((c) =>
+          "<li><div><strong>" + c.name + "</strong><small>" + (c.signals[0] || "") + "</small></div>" +
+          '<span class="badge badge-' + c.riskLevel + '">' + c.riskLevel + " risk</span></li>"
+        ).join("") || "<li>No clients are showing warning signs right now.</li>";
+
+        goTo(3);
+      }
+
+      goTo(1);
+    });
+  </script>
 </body>
 </html>
