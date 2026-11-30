@@ -1,4 +1,262 @@
-// Runway sample data — every page loads this file.
+// Sample customer records for Runway (PAUL 670 market brief).
+// Each record is a small, independent financial planning firm that fits the ICP.
+// All firms and people are fictional; numbers follow the brief's assumptions
+// (1-10 employees, 1-5 advisors, $500K-$1M revenue).
+// Pricing matches the 3-year financial plan: these 10 firms average $3,500/year
+// (Revenue = customers x $3,500) and each costs $650/year to serve.
+
+const BASE_PRICE = 500;          // per firm, per year
+const PRICE_PER_ADVISOR = 1250;  // per advisor, per year
+const COST_TO_SERVE = 650;       // per firm, per year (plan line B + C + D)
+
+const priceFor = (advisors) => BASE_PRICE + advisors * PRICE_PER_ADVISOR;
+
+const customers = [
+  {
+    id: "cust_001",
+    firmName: "Northline Planning Co.",
+    city: "Denver",
+    state: "CO",
+    feeModel: "monthly subscription",
+    employees: 3,
+    advisors: 2,
+    annualRevenue: 640000,
+    clientCount: 128,
+    avgClientAge: 31,
+    tech: { crm: "Wealthbox", planning: "RightCapital", billing: "AdvicePay", scheduling: "Calendly", custodian: "Altruist" },
+    triggerEvent: "advisor_at_capacity",
+    contacts: {
+      economicBuyer: { name: "Dana Whitfield", title: "Founder & Lead Advisor, CFP", email: "dana@northlineplanning.com" },
+      champion: { name: "Marcus Lee", title: "Associate Advisor", email: "marcus@northlineplanning.com" },
+      blocker: { name: "Dana Whitfield", title: "CCO (with outsourced consultant)", email: "dana@northlineplanning.com" },
+    },
+    stage: "trial",
+    trialClients: 15,
+    signupDate: "2026-10-12",
+    annualPrice: priceFor(2), // $3,000
+    costToServe: COST_TO_SERVE,
+  },
+  {
+    id: "cust_002",
+    firmName: "Brightpath Financial Life",
+    city: "Austin",
+    state: "TX",
+    feeModel: "upfront fee + monthly retainer",
+    employees: 5,
+    advisors: 3,
+    annualRevenue: 910000,
+    clientCount: 176,
+    avgClientAge: 34,
+    tech: { crm: "Redtail", planning: "RightCapital", billing: "AdvicePay", scheduling: "Calendly", custodian: "Schwab" },
+    triggerEvent: "first_associate_hired",
+    contacts: {
+      economicBuyer: { name: "Priya Raman", title: "Founder & Lead Advisor, CFP", email: "priya@brightpathfl.com" },
+      champion: { name: "Jordan Ortiz", title: "Paraplanner", email: "jordan@brightpathfl.com" },
+      blocker: { name: "Ellen Brooks", title: "Chief Compliance Officer", email: "ellen@brightpathfl.com" },
+    },
+    stage: "active",
+    trialClients: null,
+    signupDate: "2026-08-03",
+    annualPrice: priceFor(3), // $4,250
+    costToServe: COST_TO_SERVE,
+  },
+  {
+    id: "cust_003",
+    firmName: "Tidewater Money Coaching",
+    city: "Charleston",
+    state: "SC",
+    feeModel: "monthly subscription",
+    employees: 1,
+    advisors: 1,
+    annualRevenue: 510000,
+    clientCount: 104,
+    avgClientAge: 29,
+    tech: { crm: "Wealthbox", planning: "RightCapital", billing: "AdvicePay", scheduling: "Calendly", custodian: "Altruist" },
+    triggerEvent: "advisor_at_capacity",
+    contacts: {
+      economicBuyer: { name: "Caleb Hart", title: "Founder & Advisor, CFP", email: "caleb@tidewatermoney.com" },
+      champion: { name: "Caleb Hart", title: "Founder & Advisor, CFP", email: "caleb@tidewatermoney.com" },
+      blocker: { name: "Caleb Hart", title: "CCO (with outsourced consultant)", email: "caleb@tidewatermoney.com" },
+    },
+    stage: "demo_scheduled",
+    trialClients: null,
+    signupDate: null,
+    annualPrice: priceFor(1), // $1,750
+    costToServe: COST_TO_SERVE,
+  },
+  {
+    id: "cust_004",
+    firmName: "Summit & Spruce Planning",
+    city: "Portland",
+    state: "OR",
+    feeModel: "monthly subscription",
+    employees: 6,
+    advisors: 4,
+    annualRevenue: 980000,
+    clientCount: 214,
+    avgClientAge: 33,
+    tech: { crm: "Wealthbox", planning: "RightCapital", billing: "AdvicePay", scheduling: "Calendly", custodian: "Schwab" },
+    triggerEvent: "client_cancellations",
+    contacts: {
+      economicBuyer: { name: "Hannah Cole", title: "Founder & Lead Advisor, CFP", email: "hannah@summitspruce.com" },
+      champion: { name: "Devon Price", title: "Client Service Associate", email: "devon@summitspruce.com" },
+      blocker: { name: "Rob Nakamura", title: "Chief Compliance Officer", email: "rob@summitspruce.com" },
+    },
+    stage: "active",
+    trialClients: null,
+    signupDate: "2026-07-21",
+    annualPrice: priceFor(4), // $5,500
+    costToServe: COST_TO_SERVE,
+  },
+  {
+    id: "cust_005",
+    firmName: "First Step Wealth Planning",
+    city: "Columbus",
+    state: "OH",
+    feeModel: "monthly subscription",
+    employees: 2,
+    advisors: 1,
+    annualRevenue: 560000,
+    clientCount: 96,
+    avgClientAge: 28,
+    tech: { crm: "Redtail", planning: "RightCapital", billing: "AdvicePay", scheduling: "Calendly", custodian: "Altruist" },
+    triggerEvent: "client_cancellations",
+    contacts: {
+      economicBuyer: { name: "Tyrell Banks", title: "Founder & Advisor, CFP", email: "tyrell@firststepwp.com" },
+      champion: { name: "Mia Chen", title: "Client Service Associate", email: "mia@firststepwp.com" },
+      blocker: { name: "Tyrell Banks", title: "CCO (with outsourced consultant)", email: "tyrell@firststepwp.com" },
+    },
+    stage: "trial",
+    trialClients: 12,
+    signupDate: "2026-11-02",
+    annualPrice: priceFor(1), // $1,750
+    costToServe: COST_TO_SERVE,
+  },
+  {
+    id: "cust_006",
+    firmName: "Ridgeview Life Planning",
+    city: "Raleigh",
+    state: "NC",
+    feeModel: "upfront fee + monthly retainer",
+    employees: 4,
+    advisors: 2,
+    annualRevenue: 720000,
+    clientCount: 141,
+    avgClientAge: 32,
+    tech: { crm: "Wealthbox", planning: "RightCapital", billing: "AdvicePay", scheduling: "Calendly", custodian: "Schwab" },
+    triggerEvent: "first_associate_hired",
+    contacts: {
+      economicBuyer: { name: "Laura Kim", title: "Founder & Lead Advisor, CFP", email: "laura@ridgeviewlp.com" },
+      champion: { name: "Ben Alvarez", title: "Associate Advisor", email: "ben@ridgeviewlp.com" },
+      blocker: { name: "Laura Kim", title: "CCO (with outsourced consultant)", email: "laura@ridgeviewlp.com" },
+    },
+    stage: "churned",
+    trialClients: null,
+    signupDate: "2026-05-14",
+    churnReason: "Integration with Wealthbox tasks was not ready",
+    annualPrice: priceFor(2), // $3,000
+    costToServe: COST_TO_SERVE,
+  },
+  {
+    id: "cust_007",
+    firmName: "Keel Financial Planning",
+    city: "Minneapolis",
+    state: "MN",
+    feeModel: "monthly subscription",
+    employees: 3,
+    advisors: 2,
+    annualRevenue: 690000,
+    clientCount: 133,
+    avgClientAge: 30,
+    tech: { crm: "Wealthbox", planning: "RightCapital", billing: "AdvicePay", scheduling: "Calendly", custodian: "Altruist" },
+    triggerEvent: "advisor_at_capacity",
+    contacts: {
+      economicBuyer: { name: "Sam Okafor", title: "Founder & Lead Advisor, CFP", email: "sam@keelfp.com" },
+      champion: { name: "Grace Lindqvist", title: "Paraplanner", email: "grace@keelfp.com" },
+      blocker: { name: "Sam Okafor", title: "CCO (with outsourced consultant)", email: "sam@keelfp.com" },
+    },
+    stage: "compliance_review",
+    trialClients: 20,
+    signupDate: null,
+    annualPrice: priceFor(2), // $3,000
+    costToServe: COST_TO_SERVE,
+  },
+  {
+    id: "cust_008",
+    firmName: "Fernway Planning Studio",
+    city: "Oakland",
+    state: "CA",
+    feeModel: "monthly subscription",
+    employees: 8,
+    advisors: 5,
+    annualRevenue: 1000000,
+    clientCount: 248,
+    avgClientAge: 35,
+    tech: { crm: "Redtail", planning: "RightCapital", billing: "AdvicePay", scheduling: "Calendly", custodian: "Schwab" },
+    triggerEvent: "first_associate_hired",
+    contacts: {
+      economicBuyer: { name: "Natalie Duarte", title: "Founder & Lead Advisor, CFP", email: "natalie@fernway.com" },
+      champion: { name: "Eli Turner", title: "Associate Advisor", email: "eli@fernway.com" },
+      blocker: { name: "Monica Shah", title: "Chief Compliance Officer", email: "monica@fernway.com" },
+    },
+    stage: "active",
+    trialClients: null,
+    signupDate: "2026-09-08",
+    annualPrice: priceFor(5), // $6,750
+    costToServe: COST_TO_SERVE,
+  },
+  {
+    id: "cust_009",
+    firmName: "Lantern Street Advisors",
+    city: "Boston",
+    state: "MA",
+    feeModel: "monthly subscription",
+    employees: 2,
+    advisors: 1,
+    annualRevenue: 530000,
+    clientCount: 88,
+    avgClientAge: 30,
+    tech: { crm: "Wealthbox", planning: "RightCapital", billing: "AdvicePay", scheduling: "Calendly", custodian: "Altruist" },
+    triggerEvent: "client_cancellations",
+    contacts: {
+      economicBuyer: { name: "Owen Gallagher", title: "Founder & Advisor, CFP", email: "owen@lanternstreet.com" },
+      champion: { name: "Riley Park", title: "Client Service Associate", email: "riley@lanternstreet.com" },
+      blocker: { name: "Owen Gallagher", title: "CCO (with outsourced consultant)", email: "owen@lanternstreet.com" },
+    },
+    stage: "lead",
+    trialClients: null,
+    signupDate: null,
+    leadSource: "XYPN conference",
+    annualPrice: priceFor(1), // $1,750
+    costToServe: COST_TO_SERVE,
+  },
+  {
+    id: "cust_010",
+    firmName: "Copperleaf Financial Planning",
+    city: "Phoenix",
+    state: "AZ",
+    feeModel: "upfront fee + monthly retainer",
+    employees: 4,
+    advisors: 3,
+    annualRevenue: 820000,
+    clientCount: 167,
+    avgClientAge: 33,
+    tech: { crm: "Wealthbox", planning: "RightCapital", billing: "AdvicePay", scheduling: "Calendly", custodian: "Schwab" },
+    triggerEvent: "advisor_at_capacity",
+    contacts: {
+      economicBuyer: { name: "Victor Reyes", title: "Founder & Lead Advisor, CFP", email: "victor@copperleaffp.com" },
+      champion: { name: "Abby Morgan", title: "Paraplanner", email: "abby@copperleaffp.com" },
+      blocker: { name: "Victor Reyes", title: "CCO (with outsourced consultant)", email: "victor@copperleaffp.com" },
+    },
+    stage: "active",
+    trialClients: null,
+    signupDate: "2026-10-01",
+    annualPrice: priceFor(3), // $4,250
+    costToServe: COST_TO_SERVE,
+  },
+];
+
+export default customers;// Runway sample data — every page loads this file.
 // Fake young clients of a financial advisor, with early "drifting away" signals
 // and a suggested useful outreach. Read it from any page via window.RUNWAY_DATA.
 
