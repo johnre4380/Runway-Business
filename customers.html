@@ -1,8 +1,124 @@
-Runway
-Home Landing Start At-risk Dashboard Result Customers
-Customers
-Owner: Meier Kuepper
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers · Runway</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <style>
+    /* Page-only styles for the customer table; colors come from styles.css variables. */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 32px 0; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .stat-label { color: var(--ink-muted); font-size: 0.85rem; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .badge { white-space: nowrap; }
+    th { color: var(--ink-muted); font-weight: 500; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: var(--ink-muted); font-size: 0.85rem; }
+    .empty { color: var(--ink-muted); }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="nav-brand" href="index.html">Runway</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="landing.html">Landing</a>
+      <a href="start.html">Start</a>
+      <a href="at-risk-dashboard.html">At-risk Dashboard</a>
+      <a href="result.html">Result</a>
+      <a href="customers.html">Customers</a>
+    </div>
+  </nav>
 
-The planning firms that pay for Runway, where each one is in the sales process, and what they're worth to us.
+  <main class="container">
+    <h1>Customers</h1>
+    <p class="owner">Owner: Meier Kuepper</p>
+    <p class="lead">The planning firms that pay for Runway, where each one is in the sales process, and what they're worth to us.</p>
 
-No customer records found. Add them to data.js as window.RUNWAY_DATA.customers.
+    <section class="stats" id="stats"></section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Firm</th>
+            <th>Location</th>
+            <th>Stage</th>
+            <th class="num">Advisors</th>
+            <th class="num">Clients</th>
+            <th class="num">Avg. client age</th>
+            <th class="num">Annual price</th>
+            <th>Champion</th>
+          </tr>
+        </thead>
+        <tbody id="customer-rows">
+          <tr><td colspan="8" class="empty">No customer records found. Add them to data.js as window.RUNWAY_DATA.customers.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var customers = (window.RUNWAY_DATA && window.RUNWAY_DATA.customers) || [];
+      if (!customers.length) return;
+
+      var money = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var esc = function (s) {
+        return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+      };
+
+      // Stage label + badge color (reuses the shared .badge classes).
+      var stages = {
+        active:            { label: "Active",            badge: "badge-low" },
+        trial:             { label: "Trial",             badge: "badge-medium" },
+        compliance_review: { label: "Compliance review", badge: "badge-medium" },
+        demo_scheduled:    { label: "Demo scheduled",    badge: "badge-medium" },
+        lead:              { label: "Lead",              badge: "badge-medium" },
+        churned:           { label: "Churned",           badge: "badge-high" }
+      };
+
+      // Summary numbers
+      var active = customers.filter(function (c) { return c.stage === "active"; });
+      var pipeline = customers.filter(function (c) { return c.stage !== "active" && c.stage !== "churned"; });
+      var arr = active.reduce(function (sum, c) { return sum + c.annualPrice; }, 0);
+      var margin = active.reduce(function (sum, c) { return sum + c.annualPrice - c.costToServe; }, 0);
+
+      document.getElementById("stats").innerHTML = [
+        ["Firms", customers.length],
+        ["Paying (active)", active.length],
+        ["In pipeline", pipeline.length],
+        ["Annual revenue (active)", money(arr)],
+        ["Gross margin (active)", money(margin)]
+      ].map(function (s) {
+        return '<div class="stat"><div class="stat-label">' + s[0] + '</div><div class="stat-value">' + s[1] + "</div></div>";
+      }).join("");
+
+      // Table rows
+      document.getElementById("customer-rows").innerHTML = customers.map(function (c) {
+        var st = stages[c.stage] || { label: c.stage, badge: "badge-medium" };
+        var champ = c.contacts && c.contacts.champion;
+        return "<tr>" +
+          "<td><strong>" + esc(c.firmName) + "</strong><br><span class=\"muted\">" + esc(c.feeModel) + "</span></td>" +
+          "<td>" + esc(c.city) + ", " + esc(c.state) + "</td>" +
+          "<td><span class=\"badge " + st.badge + "\">" + esc(st.label) + "</span>" +
+            (c.churnReason ? "<br><span class=\"muted\">" + esc(c.churnReason) + "</span>" : "") + "</td>" +
+          "<td class=\"num\">" + esc(c.advisors) + "</td>" +
+          "<td class=\"num\">" + esc(c.clientCount) + "</td>" +
+          "<td class=\"num\">" + esc(c.avgClientAge) + "</td>" +
+          "<td class=\"num\">" + money(c.annualPrice) + "</td>" +
+          "<td>" + (champ ? esc(champ.name) + "<br><span class=\"muted\">" + esc(champ.title) + "</span>" : "") + "</td>" +
+          "</tr>";
+      }).join("");
+    });
+  </script>
+</body>
+</html>
