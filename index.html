@@ -6,6 +6,39 @@
   <title>Runway</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <style>
+    /* Home page background: deep indigo-to-violet gradient with glowing
+       highlights and a dotted texture. Hero text switches to white so it
+       stays readable; the cards stay white. */
+    body {
+      background-color: #1b1d5c;
+      background-image:
+        radial-gradient(circle at 85% 5%, rgba(167, 139, 250, 0.65), transparent 40%),
+        radial-gradient(circle at 5% 60%, rgba(99, 102, 241, 0.55), transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.10) 1.2px, transparent 1.2px),
+        linear-gradient(160deg, #23258a 0%, #3b2f9e 45%, #1b1d5c 100%);
+      background-size: auto, auto, 24px 24px, auto;
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    .hero h1 { color: #ffffff; }
+    .hero .lead { color: rgba(255, 255, 255, 0.82); }
+    /* Hero buttons: bigger, glowing primary, frosted-glass secondary. */
+    .hero .btn { padding: 14px 28px; font-size: 1.05rem; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    .hero .btn-primary { background: #ffffff; color: var(--accent); box-shadow: 0 8px 24px rgba(167, 139, 250, 0.55); }
+    .hero .btn-primary:hover { background: #ffffff; transform: translateY(-2px); box-shadow: 0 12px 32px rgba(167, 139, 250, 0.75); }
+    .hero .btn-primary .arrow { display: inline-block; margin-left: 6px; transition: transform 0.15s ease; }
+    .hero .btn-primary:hover .arrow { transform: translateX(4px); }
+    .hero .btn-secondary { background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.45); backdrop-filter: blur(6px); }
+    .hero .btn-secondary:hover { background: rgba(255, 255, 255, 0.22); border-color: #ffffff; transform: translateY(-2px); }
+
+    /* Page cards: numbered, with an arrow that slides in on hover. */
+    .cards .card { position: relative; padding: 26px; border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 10px 30px rgba(10, 10, 40, 0.35); }
+    .cards .card:hover { transform: translateY(-4px); border-color: #a78bfa; box-shadow: 0 16px 40px rgba(10, 10, 40, 0.45); }
+    .card-num { display: inline-block; font-size: 0.8rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: var(--radius-pill); padding: 2px 10px; margin-bottom: 12px; }
+    .card-go { position: absolute; right: 20px; top: 20px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; opacity: 0.25; transform: translateX(-6px); transition: opacity 0.15s ease, transform 0.15s ease; }
+    .cards .card:hover .card-go { opacity: 1; transform: translateX(0); }
+  </style>
 </head>
 <body>
   <nav class="nav">
@@ -25,17 +58,17 @@
       <h1>Spot drifting clients early. Keep them.</h1>
       <p class="lead">When a young client starts to drift away, Runway helps you notice it early and reach out with something useful, so they stay instead of canceling.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="start.html">Get started</a>
+        <a class="btn btn-primary" href="start.html">Get started <span class="arrow" aria-hidden="true">→</span></a>
         <a class="btn btn-secondary" href="at-risk-dashboard.html">View dashboard</a>
       </div>
     </section>
 
     <section class="cards">
-      <a class="card" href="landing.html"><h3>Landing</h3><p>The public pitch.</p></a>
-      <a class="card" href="start.html"><h3>Start</h3><p>Onboarding and setup.</p></a>
-      <a class="card" href="at-risk-dashboard.html"><h3>At-risk Dashboard</h3><p>Who is drifting, and why.</p></a>
-      <a class="card" href="result.html"><h3>Result</h3><p>Outreach and outcomes.</p></a>
-      <a class="card" href="customers.html"><h3>Customers</h3><p>The firms that pay for Runway.</p></a>
+      <a class="card" href="landing.html"><span class="card-num">01</span><h3>Landing</h3><p>The public pitch.</p><span class="card-go" aria-hidden="true">→</span></a>
+      <a class="card" href="start.html"><span class="card-num">02</span><h3>Start</h3><p>Onboarding and setup.</p><span class="card-go" aria-hidden="true">→</span></a>
+      <a class="card" href="at-risk-dashboard.html"><span class="card-num">03</span><h3>At-risk Dashboard</h3><p>Who is drifting, and why.</p><span class="card-go" aria-hidden="true">→</span></a>
+      <a class="card" href="result.html"><span class="card-num">04</span><h3>Result</h3><p>Outreach and outcomes.</p><span class="card-go" aria-hidden="true">→</span></a>
+      <a class="card" href="customers.html"><span class="card-num">05</span><h3>Customers</h3><p>The firms that pay for Runway.</p><span class="card-go" aria-hidden="true">→</span></a>
     </section>
   </main>
 </body>
