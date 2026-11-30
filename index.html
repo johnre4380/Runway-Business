@@ -7,7 +7,20 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
   <style>
-    /* Home page only. Uses the shared variables from styles.css. */
+    /* Home page only. Uses the shared variables from styles.css,
+       plus a few extra accent hues used only on this page. */
+    body.home {
+      --violet: #8b5cf6; --violet-soft: #f1ebff;
+      --teal: #0ea5a4; --teal-soft: #e3f7f6;
+      --coral: #f97362; --coral-soft: #ffece9;
+      --grad: linear-gradient(120deg, var(--accent) 0%, var(--violet) 50%, var(--coral) 100%);
+      background:
+        radial-gradient(900px 520px at 12% -6%, rgba(139, 92, 246, .20), transparent 60%),
+        radial-gradient(800px 500px at 92% 4%, rgba(14, 165, 164, .16), transparent 60%),
+        radial-gradient(700px 420px at 50% 36%, rgba(249, 115, 98, .10), transparent 60%),
+        var(--bg);
+      background-repeat: no-repeat;
+    }
     .home-wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
     .eyebrow {
       display: inline-block; font-size: .85rem; font-weight: 600; color: var(--accent);
@@ -18,17 +31,35 @@
     /* Hero */
     .home-hero { text-align: center; padding: 88px 0 48px; }
     .home-hero h1 { font-size: clamp(2.6rem, 6vw, 4.75rem); line-height: 1.03; letter-spacing: -.045em; max-width: 14ch; margin: 0 auto .4em; }
-    .home-hero h1 span { color: var(--accent); }
+    .home-hero h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .home .eyebrow { background: rgba(255, 255, 255, .7); border: 1px solid rgba(75, 79, 214, .2); backdrop-filter: blur(6px); }
+    .home .eyebrow::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); margin-right: 8px; box-shadow: 0 0 0 4px var(--teal-soft); vertical-align: 1px; }
+    .home .btn-primary { background: var(--grad); background-size: 160% 100%; box-shadow: 0 8px 24px rgba(75, 79, 214, .3); transition: background-position .4s ease, transform .15s ease, box-shadow .15s ease; }
+    .home .btn-primary:hover { background-position: 100% 0; box-shadow: 0 12px 30px rgba(139, 92, 246, .35); }
     .home-hero .lead { margin: 0 auto; max-width: 600px; }
     .home-hero .actions { justify-content: center; }
 
     /* Product preview */
+    .preview-frame { position: relative; margin: 56px auto 0; max-width: 980px; padding: 10px; border-radius: 28px; background: var(--grad); box-shadow: 0 40px 100px rgba(75, 79, 214, .25); }
     .preview {
-      margin: 40px auto 0; max-width: 980px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; box-shadow: 0 30px 80px rgba(20, 22, 31, .12); overflow: hidden; text-align: left;
+      background: var(--surface); border-radius: 20px; overflow: hidden; text-align: left;
     }
     .preview-bar { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--bg); }
-    .preview-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+    .preview-bar i { width: 10px; height: 10px; border-radius: 50%; }
+    .preview-bar i:nth-child(1) { background: var(--coral); }
+    .preview-bar i:nth-child(2) { background: #f5b942; }
+    .preview-bar i:nth-child(3) { background: var(--teal); }
+    .float-chip {
+      position: absolute; display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 16px;
+      padding: 12px 16px; box-shadow: var(--shadow), 0 18px 40px rgba(20, 22, 31, .12); font-size: .9rem; text-align: left;
+    }
+    .float-chip b { display: block; font-size: .95rem; }
+    .float-chip small { color: var(--ink-muted); }
+    .float-chip .dot { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 700; }
+    .chip-left { left: -48px; bottom: -34px; }
+    .chip-left .dot { background: var(--teal); }
+    .chip-right { right: -40px; top: -28px; }
+    .chip-right .dot { background: var(--coral); }
     .preview-bar span { margin-left: 12px; font-size: .85rem; color: var(--ink-muted); }
     .preview-body { padding: 24px; }
     .preview-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
@@ -38,16 +69,25 @@
       display: grid; grid-template-columns: 40px 1.2fr 2fr 90px; align-items: center; gap: 16px;
       padding: 14px 0; border-top: 1px solid var(--border);
     }
-    .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .9rem; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .9rem; background: var(--grad); }
+    .client-row:nth-child(2) .avatar { background: linear-gradient(135deg, var(--teal), var(--accent)); }
+    .client-row:nth-child(3) .avatar { background: linear-gradient(135deg, var(--coral), var(--violet)); }
+    .meter { height: 6px; border-radius: 99px; background: var(--border); margin-top: 6px; overflow: hidden; max-width: 140px; }
+    .meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f5b942, var(--coral), var(--risk-high)); }
     .client-row strong { display: block; }
     .client-row small, .client-row .signals { color: var(--ink-muted); font-size: .9rem; }
     .client-row .badge { justify-self: end; }
 
     /* Stats */
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 64px 0; border-bottom: 1px solid var(--border); }
-    .stat b { display: block; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.04em; line-height: 1.1; }
-    .stat span { color: var(--ink-muted); font-size: .95rem; }
-    .stats-note { grid-column: 1 / -1; font-size: .85rem; color: var(--ink-muted); margin: 0; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 80px 0 0; }
+    .stat { border-radius: var(--radius); padding: 28px 24px; border: 1px solid transparent; }
+    .stat:nth-child(1) { background: var(--accent-soft); --c: var(--accent); }
+    .stat:nth-child(2) { background: var(--coral-soft); --c: var(--risk-high); }
+    .stat:nth-child(3) { background: var(--violet-soft); --c: var(--violet); }
+    .stat:nth-child(4) { background: var(--teal-soft); --c: var(--teal); }
+    .stat b { display: block; font-size: clamp(2.25rem, 4.5vw, 3.5rem); letter-spacing: -.04em; line-height: 1.05; color: var(--c); }
+    .stat span { color: var(--ink); font-size: .95rem; font-weight: 500; }
+    .stats-note { grid-column: 1 / -1; font-size: .85rem; color: var(--ink-muted); margin: 4px 0 0; }
 
     /* Sections */
     .home-section { padding: 96px 0; }
@@ -56,21 +96,38 @@
     .section-head p { color: var(--ink-muted); font-size: 1.1rem; margin: 0; }
 
     .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .feature { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; }
-    .feature .num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-weight: 700; margin-bottom: 24px; }
+    .feature { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease; }
+    .feature::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
+    .feature::after { content: ""; position: absolute; width: 180px; height: 180px; right: -60px; top: -60px; border-radius: 50%; background: var(--c); opacity: .08; }
+    .feature:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(20, 22, 31, .1); }
+    .feature:nth-child(1) { --c: var(--accent); --s: var(--accent-soft); }
+    .feature:nth-child(2) { --c: var(--violet); --s: var(--violet-soft); }
+    .feature:nth-child(3) { --c: var(--teal); --s: var(--teal-soft); }
+    .feature .num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--c); color: #fff; font-weight: 700; margin-bottom: 24px; box-shadow: 0 8px 18px var(--s); }
     .feature h3 { font-size: 1.3rem; }
     .feature p { color: var(--ink-muted); margin: 0; }
 
     /* Demo walkthrough */
     .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .flow .card { padding: 28px; }
-    .flow .step { font-size: .85rem; font-weight: 600; color: var(--accent); }
-    .flow h3 { font-size: 1.25rem; margin-top: 8px; }
-    .flow .go { display: inline-block; margin-top: 16px; font-weight: 600; color: var(--accent); }
+    .flow .card { padding: 28px; position: relative; }
+    .flow .card:nth-child(1) { --c: var(--accent); }
+    .flow .card:nth-child(2) { --c: var(--violet); }
+    .flow .card:nth-child(3) { --c: var(--teal); }
+    .flow a.card:hover { border-color: var(--c); }
+    .flow .step { display: inline-block; font-size: .8rem; font-weight: 700; color: #fff; background: var(--c); padding: 4px 12px; border-radius: var(--radius-pill); }
+    .flow h3 { font-size: 1.25rem; margin-top: 14px; }
+    .flow .go { display: inline-block; margin-top: 16px; font-weight: 600; color: var(--c); }
     .more { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; align-items: center; color: var(--ink-muted); }
 
     /* Dark call to action */
-    .cta-band { background: var(--ink); color: var(--surface); border-radius: 24px; padding: 80px 32px; text-align: center; margin-bottom: 64px; }
+    .cta-band {
+      color: var(--surface); border-radius: 28px; padding: 88px 32px; text-align: center; margin-bottom: 64px; overflow: hidden;
+      background:
+        radial-gradient(600px 300px at 15% 0%, rgba(139, 92, 246, .55), transparent 70%),
+        radial-gradient(500px 300px at 90% 100%, rgba(14, 165, 164, .45), transparent 70%),
+        radial-gradient(400px 260px at 70% 10%, rgba(249, 115, 98, .35), transparent 70%),
+        var(--ink);
+    }
     .cta-band h2 { font-size: clamp(2rem, 4.5vw, 3.5rem); letter-spacing: -.04em; line-height: 1.08; max-width: 16ch; margin: 0 auto 16px; }
     .cta-band p { color: rgba(255, 255, 255, .7); max-width: 48ch; margin: 0 auto; font-size: 1.1rem; }
     .cta-band .actions { justify-content: center; }
@@ -80,7 +137,12 @@
     .home-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 32px 0 48px; border-top: 1px solid var(--border); color: var(--ink-muted); font-size: .9rem; }
     .home-footer strong { color: var(--ink); }
 
+    @media (max-width: 1100px) {
+      .chip-left { left: 16px; bottom: -34px; }
+      .chip-right { right: 16px; top: -24px; }
+    }
     @media (max-width: 860px) {
+      .float-chip { display: none; }
       .features, .flow { grid-template-columns: 1fr; }
       .stats { grid-template-columns: repeat(2, 1fr); }
       .client-row { grid-template-columns: 40px 1fr auto; }
@@ -92,10 +154,15 @@
       .home-hero { padding: 56px 0 32px; }
       .preview-body { padding: 16px; }
       .cta-band { padding: 56px 20px; }
+      .preview-frame { padding: 6px; border-radius: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .feature, .home .btn-primary { transition: none; }
+      .feature:hover { transform: none; }
     }
   </style>
 </head>
-<body>
+<body class="home">
   <nav class="nav">
     <a class="nav-brand" href="index.html">Runway</a>
     <div class="nav-links">
@@ -118,15 +185,19 @@
         <a class="btn btn-secondary" href="at-risk-dashboard.html">View the dashboard</a>
       </div>
 
-      <div class="preview" aria-label="Preview of the at-risk dashboard using sample data">
-        <div class="preview-bar"><i></i><i></i><i></i><span>Runway · At-risk clients</span></div>
-        <div class="preview-body">
-          <div class="preview-head">
-            <h3>Clients who need attention</h3>
-            <small id="preview-firm">Sample data</small>
+      <div class="preview-frame">
+        <div class="float-chip chip-right" aria-hidden="true"><span class="dot">!</span><div><b id="chip-risk">High-risk clients</b><small>flagged this week</small></div></div>
+        <div class="preview" aria-label="Preview of the at-risk dashboard using sample data">
+          <div class="preview-bar"><i></i><i></i><i></i><span>Runway · At-risk clients</span></div>
+          <div class="preview-body">
+            <div class="preview-head">
+              <h3>Clients who need attention</h3>
+              <small id="preview-firm">Sample data</small>
+            </div>
+            <div id="preview-rows"></div>
           </div>
-          <div id="preview-rows"></div>
         </div>
+        <div class="float-chip chip-left" aria-hidden="true"><span class="dot">✓</span><div><b>Outreach sent</b><small>Suggested note, ready to go</small></div></div>
       </div>
     </section>
 
@@ -201,12 +272,13 @@
         row.className = "client-row";
         row.innerHTML =
           '<span class="avatar" aria-hidden="true"></span>' +
-          '<div><strong></strong><small></small></div>' +
+          '<div><strong></strong><small></small><div class="meter"><i></i></div></div>' +
           '<span class="signals"></span>' +
           '<span class="badge badge-' + c.riskLevel + '"></span>';
         row.querySelector(".avatar").textContent = initials;
         row.querySelector("strong").textContent = c.name;
         row.querySelector("small").textContent = "Age " + c.age + " · risk score " + c.riskScore;
+        row.querySelector(".meter i").style.width = c.riskScore + "%";
         row.querySelector(".signals").textContent = c.signals.length ? c.signals.join(" · ") : "No warning signs";
         row.querySelector(".badge").textContent = c.riskLevel.charAt(0).toUpperCase() + c.riskLevel.slice(1) + " risk";
         rows.appendChild(row);
@@ -214,7 +286,9 @@
 
       var count = function (fn) { return clients.filter(fn).length; };
       document.getElementById("stat-clients").textContent = clients.length;
-      document.getElementById("stat-risk").textContent = count(function (c) { return c.riskLevel === "high"; });
+      var high = count(function (c) { return c.riskLevel === "high"; });
+      document.getElementById("stat-risk").textContent = high;
+      document.getElementById("chip-risk").textContent = high + " high-risk clients";
       document.getElementById("stat-contacted").textContent = count(function (c) { return c.status === "contacted" || c.status === "stayed"; });
       document.getElementById("stat-stayed").textContent = count(function (c) { return c.status === "stayed"; });
     });
