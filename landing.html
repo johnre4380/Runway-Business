@@ -1,13 +1,74 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Landing · Runway</title>
+  <meta name="description" content="Runway helps financial advisors notice when young clients drift away and start a more useful conversation. Explore the project demo.">
+  <title>Runway · Keep the relationship moving forward</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="data.js" defer></script>
+  <!-- Shared data currently exports an ES module. -->
+  <script src="data.js" type="module" defer></script>
+  <style>
+    .landing { --space: clamp(1.5rem,5vw,5rem); }
+    .landing a:focus-visible,.landing summary:focus-visible { outline:3px solid var(--accent);outline-offset:5px; }
+    .landing .skip { position:absolute;left:1rem;top:-5rem;z-index:20;background:var(--surface);padding:1rem; }
+    .landing .skip:focus { top:1rem; }
+    .lp-wrap { max-width:1240px;margin:auto;padding-inline:var(--space); }
+    .lp-hero { display:grid;grid-template-columns:1.12fr 1fr;gap:3rem;align-items:center;padding-block:5.5rem; }
+    .lp-eyebrow { color:var(--accent);font-size:.875rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0 0 1.5rem; }
+    .lp-hero h1 { font-size:clamp(2.75rem,5.2vw,4.7rem);line-height:1.04;letter-spacing:-.055em;max-width:12ch; }
+    .lp-hero h1 em { font-style:normal;color:var(--accent); }
+    .lp-hero .lead { font-size:1.125rem;max-width:42ch;margin-block:1.5rem; }
+    .lp-note { color:var(--ink-muted);font-size:.875rem;margin-top:1rem; }
+    .lp-scene { background:var(--accent-soft);border-radius:var(--radius);padding:2rem;position:relative; }
+    .lp-scene > p { font-size:.875rem;color:var(--accent);font-weight:600;margin:0 0 1rem; }
+    .lp-preview { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow); }
+    .lp-person { display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem;flex-wrap:wrap; }
+    .lp-avatar { width:44px;height:44px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);border-radius:50%;font-weight:700; }
+    .lp-person strong { display:block; }
+    .lp-person small { color:var(--ink-muted);font-size:.875rem; }
+    .lp-person .badge { margin-left:auto; }
+    .lp-chart { width:100%;height:auto;display:block;color:var(--accent); }
+    .lp-chart-labels { display:flex;justify-content:space-between;font-size:.875rem;color:var(--ink-muted);margin-bottom:1.3rem; }
+    .lp-signal { border-top:1px solid var(--border);padding-top:1rem;font-size:1rem; }
+    .lp-signal p { margin:.3rem 0;color:var(--ink-muted); }
+    .lp-outreach { margin:1rem 0 0 1rem;background:var(--ink);color:var(--surface);padding:1.25rem;border-radius:var(--radius); }
+    .lp-outreach small { font-size:.875rem; }
+    .lp-outreach p { margin:.5rem 0 0; }
+    .lp-strip { border-block:1px solid var(--border);padding-block:1.5rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:1rem;color:var(--ink-muted); }
+    .lp-strip strong { color:var(--ink); }
+    .lp-section { padding-block:5rem; }
+    .lp-heading { max-width:670px;margin-bottom:2.5rem; }
+    .lp-heading h2 { font-size:clamp(2rem,3.5vw,3rem);letter-spacing:-.04em; }
+    .lp-heading p { color:var(--ink-muted);font-size:1.125rem; }
+    .lp-steps { display:grid;grid-template-columns:repeat(3,1fr);gap:2rem; }
+    .lp-step { border-top:2px solid var(--accent);padding-top:1.5rem; }
+    .lp-step h3 { font-size:1.4rem; }
+    .lp-step p { color:var(--ink-muted); }
+    .lp-tag { display:inline-block;font-size:.875rem;background:var(--accent-soft);color:var(--accent);padding:.3rem .75rem;border-radius:var(--radius-pill);margin-bottom:1.25rem; }
+    .lp-story { display:grid;grid-template-columns:1fr 1fr;gap:3rem;padding:3rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius); }
+    .lp-story h2 { font-size:clamp(2rem,3vw,2.6rem); }
+    .lp-story p { color:var(--ink-muted); }
+    .lp-message { border-left:3px solid var(--accent);padding-left:1.5rem;align-self:center; }
+    .lp-message blockquote { margin:1rem 0;font-size:1.25rem;line-height:1.65; }
+    .lp-faq { display:grid;grid-template-columns:1fr 1.3fr;gap:3rem; }
+    .lp-faq h2 { font-size:2rem; }
+    .lp-faq details { border-bottom:1px solid var(--border);padding:1.25rem 0; }
+    .lp-faq details:first-child { border-top:1px solid var(--border); }
+    .lp-faq summary { cursor:pointer;font-weight:600; }
+    .lp-faq details p { color:var(--ink-muted); }
+    .lp-cta { text-align:center;background:var(--accent-soft);padding:4rem 1.5rem;border-radius:var(--radius); }
+    .lp-cta h2 { font-size:clamp(2rem,4vw,3rem);max-width:20ch;margin:0 auto 1rem; }
+    .lp-cta p { color:var(--ink-muted);max-width:48ch;margin:0 auto 1.5rem; }
+    .lp-footer { padding-block:2rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;color:var(--ink-muted);font-size:.875rem; }
+    @media(max-width:850px) { .lp-hero {grid-template-columns:1fr;padding-block:3rem;gap:2rem}.lp-hero h1 {max-width:15ch}.lp-scene {max-width:560px;width:100%;margin:auto}.lp-steps {grid-template-columns:1fr;gap:1.5rem}.lp-story,.lp-faq {grid-template-columns:1fr;gap:1.5rem}.lp-story {padding:1.5rem}.lp-section {padding-block:3rem} }
+    @media(max-width:480px) { .lp-scene {padding:1rem}.lp-preview {padding:1rem}.lp-outreach {margin-left:0}.landing .nav {padding:1rem}.landing .nav-links a {padding:6px 8px}.lp-hero .actions .btn {width:100%} }
+    @media(prefers-reduced-motion:reduce) { .landing .btn {transition:none}.landing .btn:hover {transform:none} }
+  </style>
 </head>
-<body>
+<body class="landing">
+  <!-- Owner: Tyler -->
+  <a class="skip" href="#main">Skip to content</a>
   <nav class="nav">
     <a class="nav-brand" href="index.html">Runway</a>
     <div class="nav-links">
@@ -19,10 +80,65 @@
     </div>
   </nav>
 
-  <main class="container">
-    <h1>Landing</h1>
-    <p class="owner">Owner: TBD</p>
-    <p class="lead">Placeholder: the public pitch for advisors — why keeping young clients matters.</p>
+  <main id="main" class="lp-wrap">
+    <section class="lp-hero" aria-labelledby="hero-title">
+      <div>
+        <p class="lp-eyebrow">Built for the ongoing relationship</p>
+        <h1 id="hero-title">A quiet client shouldn't become a <em>lost client.</em></h1>
+        <p class="lead">Runway helps financial advisors spot when young clients start to drift—and reach out with something that matters to them.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="at-risk-dashboard.html">Explore the demo</a>
+          <a class="btn btn-secondary" href="#how-it-works">How it works</a>
+        </div>
+        <p class="lp-note">A project prototype for more thoughtful client retention.</p>
+      </div>
+      <div class="lp-scene" aria-label="Illustrative client engagement preview">
+        <p>Inside Runway · Illustrative example</p>
+        <div class="lp-preview">
+          <div class="lp-person"><span class="lp-avatar" aria-hidden="true">JL</span><div><strong>Jordan Lee</strong><small>Example client</small></div><span class="badge badge-high">Needs attention</span></div>
+          <strong>Engagement is slipping</strong>
+          <svg class="lp-chart" viewBox="0 0 360 120" role="img" aria-label="Illustrative engagement trend declining from September to November">
+            <path d="M0 30H360M0 60H360M0 90H360" fill="none" stroke="var(--border)"/>
+            <path d="M5 25L65 30L120 23L175 55L230 51L290 80L350 100L350 120L5 120Z" fill="var(--accent-soft)"/>
+            <path d="M5 25L65 30L120 23L175 55L230 51L290 80L350 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="350" cy="100" r="5" fill="currentColor"/>
+          </svg>
+          <div class="lp-chart-labels"><span>September</span><span>November</span></div>
+          <div class="lp-signal"><strong>A reason to reconnect</strong><p>A missed review. A quieter inbox. A goal worth revisiting.</p></div>
+        </div>
+        <div class="lp-outreach"><small>Make the next conversation useful</small><p>“Still thinking about that first home? Let's revisit your savings plan.”</p></div>
+      </div>
+    </section>
+
+    <div class="lp-strip"><strong>For advisors who grow with their clients.</strong><span>Independent planning firms</span><span>Young client relationships</span><span>Ongoing advice</span></div>
+
+    <section id="how-it-works" class="lp-section" aria-labelledby="how-title">
+      <div class="lp-heading"><p class="lp-eyebrow">From a quiet signal to a useful conversation</p><h2 id="how-title">Notice sooner.<br>Reach out with purpose.</h2><p>A cancellation shouldn't be the first sign that a relationship needs attention. Runway puts the next conversation in focus.</p></div>
+      <div class="lp-steps">
+        <article class="lp-step"><span class="lp-tag">Notice</span><h3>See who is drifting.</h3><p>Bring attention to clients whose engagement may be changing, so a quiet relationship doesn't disappear into a busy week.</p></article>
+        <article class="lp-step"><span class="lp-tag">Understand</span><h3>Find the reason to talk.</h3><p>Look at the context behind the signal. Start with the client's goals and what's changed, rather than a generic check-in.</p></article>
+        <article class="lp-step"><span class="lp-tag">Reconnect</span><h3>Make the next touchpoint count.</h3><p>Reach out with something useful, then follow the relationship forward. The goal is a better conversation.</p></article>
+      </div>
+    </section>
+
+    <section class="lp-story" aria-labelledby="story-title">
+      <div><p class="lp-eyebrow">The relationship behind the signal</p><h2 id="story-title">Less “just checking in.”<br>More “let's move you forward.”</h2><p>Young clients have changing priorities. A first home, a new role, or a growing family can change what they need from their advisor.</p><p>Use the signal as a starting point. Bring the conversation back to the life they're building.</p></div>
+      <div class="lp-message"><span class="lp-tag">Illustrative outreach</span><blockquote>“Hi Jordan, last time we talked, buying a home was your next big goal. Would it help to revisit your timeline and work out a next step together?”</blockquote><p>A personal reason to respond. A practical next step.</p></div>
+    </section>
+
+    <section class="lp-section lp-faq" aria-labelledby="faq-title">
+      <div><p class="lp-eyebrow">A little more context</p><h2 id="faq-title">Good relationships<br>start with clarity.</h2></div>
+      <div>
+        <details><summary>Who is Runway for?</summary><p>Runway is designed for financial advisors at independent planning firms who want to stay connected with young clients through ongoing advice.</p></details>
+        <details><summary>What can I explore today?</summary><p>This group project demonstrates the journey from spotting an at-risk relationship to useful outreach. The dashboard, start, and result pages are part of the evolving prototype.</p></details>
+        <details><summary>Are these real client records?</summary><p>No. The example on this page is illustrative, and the project's sample records are fictional. They demonstrate the concept without using real client information.</p></details>
+        <details><summary>Does a quiet client always mean a client will leave?</summary><p>No. A change in engagement is a reason to ask a thoughtful question, not a conclusion about a client. The advisor brings the context and judgment.</p></details>
+      </div>
+    </section>
+
+    <section class="lp-cta" aria-labelledby="cta-title"><p class="lp-eyebrow">Give the relationship more runway</p><h2 id="cta-title">Be there before they drift away.</h2><p>Explore how a timely signal can become a more useful conversation.</p><a class="btn btn-primary" href="at-risk-dashboard.html">Explore the demo</a></section>
   </main>
+  <footer class="lp-wrap lp-footer"><strong>Runway</strong><span>Built around the people behind the plan.</span><a href="index.html">Project home</a></footer>
 </body>
 </html>
+
