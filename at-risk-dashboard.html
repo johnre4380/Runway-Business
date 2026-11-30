@@ -6,6 +6,127 @@
   <title>At-risk Dashboard · Runway</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <style>
+    /* Page-specific styles for the At-risk Dashboard (shared look lives in styles.css) */
+    .dash-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .dash-header h1 { margin-bottom: 4px; }
+    .dash-meta { color: var(--ink-muted); margin: 0; }
+
+    .summary { margin-bottom: 32px; }
+    .summary .card {
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      border-left: 4px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .summary .card:hover { transform: translateY(-2px); }
+    .summary .card.high { border-left-color: var(--risk-high); }
+    .summary .card.medium { border-left-color: var(--risk-medium); }
+    .summary .card.low { border-left-color: var(--risk-low); }
+    .summary .card.is-active { border-color: var(--accent); border-left-width: 4px; }
+    .count { font-size: 2.5rem; font-weight: 700; line-height: 1; margin: 12px 0 6px; color: var(--ink); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .toolbar h2 { margin: 0; font-size: 1.25rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter {
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .filter:hover { color: var(--ink); border-color: var(--ink-muted); }
+    .filter.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 16px 20px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr.client-row { cursor: pointer; }
+    tr.client-row:hover td { background: var(--bg); }
+    tr.client-row.is-open td { background: var(--accent-soft); border-bottom-color: transparent; }
+    .client-name { font-weight: 600; }
+    .client-age { color: var(--ink-muted); font-size: 0.9rem; }
+    .score { font-weight: 700; margin-right: 8px; }
+    .muted { color: var(--ink-muted); }
+    td.login { white-space: nowrap; }
+    .status {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      text-transform: capitalize;
+    }
+    .chevron { display: inline-block; color: var(--ink-muted); transition: transform 0.15s ease; margin-right: 6px; }
+    tr.is-open .chevron { transform: rotate(90deg); }
+    td.action { text-align: right; white-space: nowrap; }
+    .btn-small { padding: 8px 18px; font-size: 0.9rem; }
+
+    tr.detail-row td { background: var(--accent-soft); padding-top: 0; }
+    .detail {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+    }
+    .detail h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); margin-bottom: 8px; }
+    .detail ul { margin: 0; padding-left: 18px; }
+    .detail p { margin: 0; }
+
+    .empty { padding: 40px 20px; text-align: center; color: var(--ink-muted); }
+
+    @media (max-width: 760px) {
+      thead { display: none; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      tr.client-row { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+      tr.client-row td { padding: 4px 0; border: none; }
+      td.action { text-align: left; padding-top: 10px; }
+      td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      tr.detail-row td { padding: 0 16px 16px; }
+      .chevron { display: none; }
+      .detail { grid-template-columns: 1fr; gap: 16px; }
+    }
+  </style>
 </head>
 <body>
   <nav class="nav">
@@ -21,9 +142,168 @@
   </nav>
 
   <main class="container">
-    <h1>At-risk Dashboard</h1>
     <p class="owner">Owner: TBD</p>
-    <p class="lead">Placeholder: clients showing early signs of drifting away, ranked by risk.</p>
+
+    <div class="dash-header">
+      <div>
+        <h1>At-risk Dashboard</h1>
+        <p class="dash-meta"><span id="firm-name">Your firm</span> · <span id="today"></span></p>
+      </div>
+      <a class="btn btn-secondary" href="start.html">Connect your CRM</a>
+    </div>
+
+    <section class="cards summary" aria-label="Clients by risk level">
+      <button type="button" class="card high" data-filter="high">
+        <span class="badge badge-high">High risk</span>
+        <div class="count" id="count-high">0</div>
+        <p>Reach out this week</p>
+      </button>
+      <button type="button" class="card medium" data-filter="medium">
+        <span class="badge badge-medium">Medium risk</span>
+        <div class="count" id="count-medium">0</div>
+        <p>Keep an eye on</p>
+      </button>
+      <button type="button" class="card low" data-filter="low">
+        <span class="badge badge-low">Low risk</span>
+        <div class="count" id="count-low">0</div>
+        <p>On track</p>
+      </button>
+    </section>
+
+    <div class="toolbar">
+      <h2>Clients, riskiest first</h2>
+      <div class="filters" role="group" aria-label="Filter by risk">
+        <button type="button" class="filter is-active" data-filter="all">All</button>
+        <button type="button" class="filter" data-filter="high">High</button>
+        <button type="button" class="filter" data-filter="medium">Medium</button>
+        <button type="button" class="filter" data-filter="low">Low</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Risk</th>
+            <th>Top signal</th>
+            <th>Last login</th>
+            <th>Status</th>
+            <th aria-label="Actions"></th>
+          </tr>
+        </thead>
+        <tbody id="client-rows"></tbody>
+      </table>
+    </div>
   </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const data = window.RUNWAY_DATA || {};
+      const clients = (data.clients || []).slice().sort((a, b) => b.riskScore - a.riskScore);
+      const today = new Date();
+      const levelLabel = { high: "High", medium: "Medium", low: "Low" };
+      let activeFilter = "all";
+      let openId = null;
+
+      // Header
+      if (data.advisor && data.advisor.firm) {
+        document.getElementById("firm-name").textContent = data.advisor.firm;
+      }
+      document.getElementById("today").textContent = today.toLocaleDateString("en-US", {
+        weekday: "long", month: "long", day: "numeric", year: "numeric"
+      });
+
+      // Summary counts
+      ["high", "medium", "low"].forEach(function (level) {
+        const n = clients.filter(c => c.riskLevel === level).length;
+        document.getElementById("count-" + level).textContent = n;
+      });
+
+      function daysSince(dateStr) {
+        const d = new Date(dateStr + "T00:00:00");
+        return Math.max(0, Math.round((today - d) / 86400000));
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text == null ? "" : String(text);
+        return div.innerHTML;
+      }
+
+      function render() {
+        const tbody = document.getElementById("client-rows");
+        const list = clients.filter(c => activeFilter === "all" || c.riskLevel === activeFilter);
+
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty">No clients in this group.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(function (c) {
+          const isOpen = c.id === openId;
+          const signals = c.signals || [];
+          const topSignal = signals.length ? signals[0] : "No warning signs";
+          const days = daysSince(c.lastLogin);
+          const loginText = days === 0 ? "Today" : days === 1 ? "1 day ago" : days + " days ago";
+
+          let html =
+            '<tr class="client-row' + (isOpen ? " is-open" : "") + '" data-id="' + escapeHtml(c.id) + '">' +
+              '<td data-label="Client"><span class="chevron" aria-hidden="true">›</span>' +
+                '<span class="client-name">' + escapeHtml(c.name) + '</span> ' +
+                '<span class="client-age">' + escapeHtml(c.age) + '</span></td>' +
+              '<td data-label="Risk"><span class="score">' + escapeHtml(c.riskScore) + '</span>' +
+                '<span class="badge badge-' + escapeHtml(c.riskLevel) + '">' + (levelLabel[c.riskLevel] || "") + '</span></td>' +
+              '<td data-label="Top signal"' + (signals.length ? "" : ' class="muted"') + '>' + escapeHtml(topSignal) + '</td>' +
+              '<td data-label="Last login" class="muted login">' + loginText + '</td>' +
+              '<td data-label="Status"><span class="status">' + escapeHtml(c.status) + '</span></td>' +
+              '<td class="action"><a class="btn btn-primary btn-small" href="result.html?id=' +
+                encodeURIComponent(c.id) + '">Reach out</a></td>' +
+            '</tr>';
+
+          if (isOpen) {
+            const signalList = signals.length
+              ? "<ul>" + signals.map(s => "<li>" + escapeHtml(s) + "</li>").join("") + "</ul>"
+              : "<p>No warning signs right now.</p>";
+            html +=
+              '<tr class="detail-row"><td colspan="6"><div class="detail">' +
+                '<div><h3>All signals</h3>' + signalList + '</div>' +
+                '<div><h3>Suggested outreach</h3><p>' + escapeHtml(c.suggestedOutreach) + '</p></div>' +
+              '</div></td></tr>';
+          }
+          return html;
+        }).join("");
+      }
+
+      function setFilter(level) {
+        activeFilter = level;
+        document.querySelectorAll(".filter").forEach(function (b) {
+          b.classList.toggle("is-active", b.dataset.filter === level);
+        });
+        document.querySelectorAll(".summary .card").forEach(function (card) {
+          card.classList.toggle("is-active", card.dataset.filter === level);
+        });
+        render();
+      }
+
+      document.querySelectorAll("[data-filter]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          const level = el.dataset.filter;
+          // Clicking an active summary card again shows everyone
+          setFilter(el.classList.contains("card") && activeFilter === level ? "all" : level);
+        });
+      });
+
+      document.getElementById("client-rows").addEventListener("click", function (e) {
+        if (e.target.closest("a")) return; // let "Reach out" links work
+        const row = e.target.closest("tr.client-row");
+        if (!row) return;
+        openId = openId === row.dataset.id ? null : row.dataset.id;
+        render();
+      });
+
+      render();
+    });
+  </script>
 </body>
 </html>
