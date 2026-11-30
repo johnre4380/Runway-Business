@@ -6,6 +6,94 @@
   <title>Runway</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <style>
+    /* Home page only. Uses the shared variables from styles.css. */
+    .home-wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+    .eyebrow {
+      display: inline-block; font-size: .85rem; font-weight: 600; color: var(--accent);
+      background: var(--accent-soft); padding: 6px 14px; border-radius: var(--radius-pill); margin: 0 0 24px;
+    }
+    .label { font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+
+    /* Hero */
+    .home-hero { text-align: center; padding: 88px 0 48px; }
+    .home-hero h1 { font-size: clamp(2.6rem, 6vw, 4.75rem); line-height: 1.03; letter-spacing: -.045em; max-width: 14ch; margin: 0 auto .4em; }
+    .home-hero h1 span { color: var(--accent); }
+    .home-hero .lead { margin: 0 auto; max-width: 600px; }
+    .home-hero .actions { justify-content: center; }
+
+    /* Product preview */
+    .preview {
+      margin: 40px auto 0; max-width: 980px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; box-shadow: 0 30px 80px rgba(20, 22, 31, .12); overflow: hidden; text-align: left;
+    }
+    .preview-bar { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .preview-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+    .preview-bar span { margin-left: 12px; font-size: .85rem; color: var(--ink-muted); }
+    .preview-body { padding: 24px; }
+    .preview-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .preview-head h3 { margin: 0; }
+    .preview-head small { color: var(--ink-muted); }
+    .client-row {
+      display: grid; grid-template-columns: 40px 1.2fr 2fr 90px; align-items: center; gap: 16px;
+      padding: 14px 0; border-top: 1px solid var(--border);
+    }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .9rem; }
+    .client-row strong { display: block; }
+    .client-row small, .client-row .signals { color: var(--ink-muted); font-size: .9rem; }
+    .client-row .badge { justify-self: end; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 64px 0; border-bottom: 1px solid var(--border); }
+    .stat b { display: block; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.04em; line-height: 1.1; }
+    .stat span { color: var(--ink-muted); font-size: .95rem; }
+    .stats-note { grid-column: 1 / -1; font-size: .85rem; color: var(--ink-muted); margin: 0; }
+
+    /* Sections */
+    .home-section { padding: 96px 0; }
+    .section-head { max-width: 640px; margin-bottom: 48px; }
+    .section-head h2 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.04em; line-height: 1.1; }
+    .section-head p { color: var(--ink-muted); font-size: 1.1rem; margin: 0; }
+
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .feature { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; }
+    .feature .num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-weight: 700; margin-bottom: 24px; }
+    .feature h3 { font-size: 1.3rem; }
+    .feature p { color: var(--ink-muted); margin: 0; }
+
+    /* Demo walkthrough */
+    .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .flow .card { padding: 28px; }
+    .flow .step { font-size: .85rem; font-weight: 600; color: var(--accent); }
+    .flow h3 { font-size: 1.25rem; margin-top: 8px; }
+    .flow .go { display: inline-block; margin-top: 16px; font-weight: 600; color: var(--accent); }
+    .more { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; align-items: center; color: var(--ink-muted); }
+
+    /* Dark call to action */
+    .cta-band { background: var(--ink); color: var(--surface); border-radius: 24px; padding: 80px 32px; text-align: center; margin-bottom: 64px; }
+    .cta-band h2 { font-size: clamp(2rem, 4.5vw, 3.5rem); letter-spacing: -.04em; line-height: 1.08; max-width: 16ch; margin: 0 auto 16px; }
+    .cta-band p { color: rgba(255, 255, 255, .7); max-width: 48ch; margin: 0 auto; font-size: 1.1rem; }
+    .cta-band .actions { justify-content: center; }
+    .cta-band .btn-secondary { background: transparent; color: var(--surface); border-color: rgba(255, 255, 255, .35); }
+    .cta-band .btn-secondary:hover { border-color: var(--surface); }
+
+    .home-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 32px 0 48px; border-top: 1px solid var(--border); color: var(--ink-muted); font-size: .9rem; }
+    .home-footer strong { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .features, .flow { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .client-row { grid-template-columns: 40px 1fr auto; }
+      .client-row .signals { grid-column: 2 / -1; grid-row: 2; }
+      .home-section { padding: 64px 0; }
+    }
+    @media (max-width: 640px) {
+      .home-wrap { padding: 0 16px; }
+      .home-hero { padding: 56px 0 32px; }
+      .preview-body { padding: 16px; }
+      .cta-band { padding: 56px 20px; }
+    }
+  </style>
 </head>
 <body>
   <nav class="nav">
@@ -20,23 +108,116 @@
     </div>
   </nav>
 
-  <main class="container">
-    <section class="hero">
-      <h1>Spot drifting clients early. Keep them.</h1>
-      <p class="lead">When a young client starts to drift away, Runway helps you notice it early and reach out with something useful, so they stay instead of canceling.</p>
+  <main class="home-wrap">
+    <section class="home-hero">
+      <p class="eyebrow">Client retention for financial advisors</p>
+      <h1>Keep young clients <span>before they drift.</span></h1>
+      <p class="lead">Runway spots the quiet signs that a client is pulling away and suggests something useful to say, so the relationship keeps going instead of ending in a cancellation.</p>
       <div class="actions">
         <a class="btn btn-primary" href="start.html">Get started</a>
-        <a class="btn btn-secondary" href="at-risk-dashboard.html">View dashboard</a>
+        <a class="btn btn-secondary" href="at-risk-dashboard.html">View the dashboard</a>
+      </div>
+
+      <div class="preview" aria-label="Preview of the at-risk dashboard using sample data">
+        <div class="preview-bar"><i></i><i></i><i></i><span>Runway · At-risk clients</span></div>
+        <div class="preview-body">
+          <div class="preview-head">
+            <h3>Clients who need attention</h3>
+            <small id="preview-firm">Sample data</small>
+          </div>
+          <div id="preview-rows"></div>
+        </div>
       </div>
     </section>
 
-    <section class="cards">
-      <a class="card" href="landing.html"><h3>Landing</h3><p>The public pitch.</p></a>
-      <a class="card" href="start.html"><h3>Start</h3><p>Onboarding and setup.</p></a>
-      <a class="card" href="at-risk-dashboard.html"><h3>At-risk Dashboard</h3><p>Who is drifting, and why.</p></a>
-      <a class="card" href="result.html"><h3>Result</h3><p>Outreach and outcomes.</p></a>
-      <a class="card" href="customers.html"><h3>Customers</h3><p>The firms that pay for Runway.</p></a>
+    <section class="stats" aria-label="Sample data at a glance">
+      <div class="stat"><b id="stat-clients">–</b><span>clients watched</span></div>
+      <div class="stat"><b id="stat-risk">–</b><span>at high risk right now</span></div>
+      <div class="stat"><b id="stat-contacted">–</b><span>already reached out to</span></div>
+      <div class="stat"><b id="stat-stayed">–</b><span>stayed after outreach</span></div>
+      <p class="stats-note">Numbers come from the project's fictional sample clients.</p>
     </section>
+
+    <section class="home-section">
+      <div class="section-head">
+        <p class="label">How it works</p>
+        <h2>From a quiet signal to a useful conversation.</h2>
+        <p>Most cancellations don't come out of nowhere. Runway helps you catch the warning signs while there's still time to help.</p>
+      </div>
+      <div class="features">
+        <article class="feature"><div class="num">1</div><h3>Notice</h3><p>See which clients have paused contributions, stopped logging in or skipped check-ins.</p></article>
+        <article class="feature"><div class="num">2</div><h3>Understand</h3><p>Every client shows the specific signals behind their risk score, not just a number.</p></article>
+        <article class="feature"><div class="num">3</div><h3>Reconnect</h3><p>Get a suggested outreach tied to the client's goals, then track whether they stayed.</p></article>
+      </div>
+    </section>
+
+    <section class="home-section" style="padding-top: 0">
+      <div class="section-head">
+        <p class="label">Try the demo</p>
+        <h2>Walk through Runway in three steps.</h2>
+      </div>
+      <div class="flow">
+        <a class="card" href="start.html"><span class="step">Step 1</span><h3>Start</h3><p>Set up your firm and bring in your client list.</p><span class="go">Open Start →</span></a>
+        <a class="card" href="at-risk-dashboard.html"><span class="step">Step 2</span><h3>At-risk Dashboard</h3><p>See who is drifting, why, and what to say.</p><span class="go">Open Dashboard →</span></a>
+        <a class="card" href="result.html"><span class="step">Step 3</span><h3>Result</h3><p>Follow the outreach you sent and how each client responded.</p><span class="go">Open Result →</span></a>
+      </div>
+      <div class="more">
+        <span>More:</span>
+        <a class="btn btn-secondary" href="landing.html">Public pitch</a>
+        <a class="btn btn-secondary" href="customers.html">Our customers</a>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <h2>Be there before they cancel.</h2>
+      <p>See how a timely signal turns into a conversation that keeps a client.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="at-risk-dashboard.html">Explore the dashboard</a>
+        <a class="btn btn-secondary" href="landing.html">Read the pitch</a>
+      </div>
+    </section>
+
+    <footer class="home-footer">
+      <strong>Runway</strong>
+      <span>A UNH BIP class project. All client data is fictional.</span>
+    </footer>
   </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var data = window.RUNWAY_DATA;
+      if (!data || !data.clients) return;
+      var clients = data.clients;
+
+      if (data.advisor && data.advisor.firm) {
+        document.getElementById("preview-firm").textContent = data.advisor.firm + " · sample data";
+      }
+
+      var top = clients.slice().sort(function (a, b) { return b.riskScore - a.riskScore; }).slice(0, 3);
+      var rows = document.getElementById("preview-rows");
+      top.forEach(function (c) {
+        var initials = c.name.split(" ").map(function (p) { return p[0]; }).join("");
+        var row = document.createElement("div");
+        row.className = "client-row";
+        row.innerHTML =
+          '<span class="avatar" aria-hidden="true"></span>' +
+          '<div><strong></strong><small></small></div>' +
+          '<span class="signals"></span>' +
+          '<span class="badge badge-' + c.riskLevel + '"></span>';
+        row.querySelector(".avatar").textContent = initials;
+        row.querySelector("strong").textContent = c.name;
+        row.querySelector("small").textContent = "Age " + c.age + " · risk score " + c.riskScore;
+        row.querySelector(".signals").textContent = c.signals.length ? c.signals.join(" · ") : "No warning signs";
+        row.querySelector(".badge").textContent = c.riskLevel.charAt(0).toUpperCase() + c.riskLevel.slice(1) + " risk";
+        rows.appendChild(row);
+      });
+
+      var count = function (fn) { return clients.filter(fn).length; };
+      document.getElementById("stat-clients").textContent = clients.length;
+      document.getElementById("stat-risk").textContent = count(function (c) { return c.riskLevel === "high"; });
+      document.getElementById("stat-contacted").textContent = count(function (c) { return c.status === "contacted" || c.status === "stayed"; });
+      document.getElementById("stat-stayed").textContent = count(function (c) { return c.status === "stayed"; });
+    });
+  </script>
 </body>
 </html>
