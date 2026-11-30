@@ -6,6 +6,134 @@
   <title>Result · Runway</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <style>
+    /* Page-specific styles for the Result page (shared look lives in styles.css) */
+    .back { display: inline-block; margin-bottom: 16px; font-weight: 500; }
+    .page-head { margin-bottom: 32px; }
+    .page-head h1 { margin-bottom: 4px; }
+    .meta { color: var(--ink-muted); margin: 0; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .panel h2 { font-size: 1.125rem; margin-bottom: 12px; }
+    .panel-label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); margin: 0 0 8px; }
+
+    /* Two-column layout for one client */
+    .layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; align-items: start; }
+
+    /* Client summary */
+    .client-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .client-head h2 { margin: 0; font-size: 1.5rem; }
+    .muted { color: var(--ink-muted); }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; }
+    .facts dt { font-size: 0.8rem; color: var(--ink-muted); }
+    .facts dd { margin: 0; font-weight: 600; }
+    .dropped { color: var(--risk-high); }
+    .signals { margin: 0; padding-left: 18px; }
+
+    /* Outreach form */
+    .channels { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; border: 0; padding: 0; }
+    .channels legend { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); margin-bottom: 8px; padding: 0; }
+    .channel input { position: absolute; opacity: 0; }
+    .channel span {
+      display: inline-block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .channel input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .channel input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      resize: vertical;
+    }
+    textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    textarea[readonly] { background: var(--surface); }
+    .tip { background: var(--accent-soft); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; }
+    .tip .panel-label { display: block; color: var(--accent); margin-bottom: 2px; }
+    .tip p { margin: 0; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+
+    /* Timeline */
+    .timeline { list-style: none; margin: 0; padding: 0; }
+    .timeline li { position: relative; padding: 0 0 18px 28px; }
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      left: 5px; top: 8px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+    }
+    .timeline li::after {
+      content: "";
+      position: absolute;
+      left: 11px; top: 22px; bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+    .timeline li:last-child::after { display: none; }
+    .timeline li.done::before { background: var(--accent); border-color: var(--accent); }
+    .timeline li.kept::before { background: var(--risk-low); border-color: var(--risk-low); }
+    .timeline li.lost::before { background: var(--risk-high); border-color: var(--risk-high); }
+    .timeline li.todo { color: var(--ink-muted); }
+    .timeline strong { display: block; }
+    .timeline small { color: var(--ink-muted); }
+
+    /* Outcome buttons and banner */
+    .outcome-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .banner { border-radius: var(--radius); padding: 16px 20px; margin-bottom: 16px; font-weight: 500; }
+    .banner-kept { background: var(--risk-low-bg); color: var(--risk-low); }
+    .banner-lost { background: var(--risk-high-bg); color: var(--risk-high); }
+    .banner-wait { background: var(--risk-medium-bg); color: var(--risk-medium); }
+    .banner-sent { background: var(--accent-soft); color: var(--accent); }
+
+    /* Overview (no client chosen) */
+    .tiles { margin-bottom: 32px; }
+    .tile-value { font-size: 2.25rem; font-weight: 700; line-height: 1; margin: 10px 0 6px; color: var(--ink); }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); padding: 14px 20px; border-bottom: 1px solid var(--border); }
+    td { padding: 16px 20px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .pill { display: inline-block; font-size: 0.8rem; font-weight: 600; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--bg); color: var(--ink-muted); }
+    .pill-kept { background: var(--risk-low-bg); color: var(--risk-low); }
+    .pill-lost { background: var(--risk-high-bg); color: var(--risk-high); }
+    .pill-sent { background: var(--accent-soft); color: var(--accent); }
+    .btn-small { padding: 8px 18px; font-size: 0.9rem; }
+    td.action { text-align: right; white-space: nowrap; }
+    .note { font-size: 0.85rem; color: var(--ink-muted); margin-top: 16px; }
+    .hidden { display: none; }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      thead { display: none; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      tr { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+      td { padding: 4px 0; border: 0; }
+      td.action { text-align: left; padding-top: 10px; }
+      td[data-label]::before { content: attr(data-label) ": "; font-size: 0.8rem; color: var(--ink-muted); }
+    }
+  </style>
 </head>
 <body>
   <nav class="nav">
@@ -21,9 +149,339 @@
   </nav>
 
   <main class="container">
-    <h1>Result</h1>
-    <p class="owner">Owner: TBD</p>
-    <p class="lead">Placeholder: the outreach you sent and whether the client stayed.</p>
+    <p class="owner">Owner: Gavin Knudsen</p>
+
+    <!-- ===== View 1: one client (result.html?id=c001), opened from the dashboard's "Reach out" ===== -->
+    <section id="client-view" class="hidden">
+      <a class="back" href="at-risk-dashboard.html">← Back to dashboard</a>
+      <div class="page-head">
+        <h1>Reach out</h1>
+        <p class="meta">Send something useful, then record whether the client stayed.</p>
+      </div>
+
+      <div class="layout">
+        <!-- Left: who this is and why they were flagged -->
+        <div>
+          <div class="panel" id="client-summary"></div>
+          <div class="panel">
+            <h2>Progress</h2>
+            <ol class="timeline" id="timeline"></ol>
+          </div>
+        </div>
+
+        <!-- Right: the message and the outcome -->
+        <div>
+          <div class="panel">
+            <div id="sent-banner"></div>
+            <form id="outreach-form">
+              <fieldset class="channels">
+                <legend>Send by</legend>
+                <label class="channel"><input type="radio" name="channel" value="Email" checked><span>Email</span></label>
+                <label class="channel"><input type="radio" name="channel" value="Text"><span>Text</span></label>
+                <label class="channel"><input type="radio" name="channel" value="Call"><span>Call notes</span></label>
+              </fieldset>
+              <div class="tip"><span class="panel-label">Runway suggests</span><p id="suggestion"></p></div>
+              <label class="panel-label" for="message">Message</label>
+              <textarea id="message" name="message"></textarea>
+              <div class="form-actions" id="form-actions">
+                <button type="submit" class="btn btn-primary">Send outreach</button>
+                <button type="button" class="btn btn-secondary" id="reset-msg">Reset message</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel hidden" id="outcome-panel">
+            <h2>Did the client stay?</h2>
+            <div id="outcome-banner"></div>
+            <div class="outcome-btns" id="outcome-btns">
+              <button type="button" class="btn btn-primary" data-outcome="stayed">Client stayed</button>
+              <button type="button" class="btn btn-secondary" data-outcome="waiting">No reply yet</button>
+              <button type="button" class="btn btn-secondary" data-outcome="left">Client left</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== View 2: overview of all outreach (plain result.html) ===== -->
+    <section id="overview" class="hidden">
+      <div class="page-head">
+        <h1>Results</h1>
+        <p class="meta">The outreach you've sent and whether each client stayed.</p>
+      </div>
+
+      <section class="cards tiles" aria-label="Results summary">
+        <div class="card">
+          <span class="pill pill-sent">Outreach sent</span>
+          <div class="tile-value" id="t-sent">0</div>
+          <p>At-risk clients contacted</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-kept">Stayed</span>
+          <div class="tile-value" id="t-kept">0</div>
+          <p id="t-rate">of clients with an outcome</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-kept">Assets kept</span>
+          <div class="tile-value" id="t-value">$0</div>
+          <p>Account value of clients who stayed</p>
+        </div>
+        <div class="card">
+          <span class="pill">Still to contact</span>
+          <div class="tile-value" id="t-todo">0</div>
+          <p>High or medium risk, not contacted</p>
+        </div>
+      </section>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Risk</th>
+              <th>Outreach</th>
+              <th>Outcome</th>
+              <th aria-label="Actions"></th>
+            </tr>
+          </thead>
+          <tbody id="result-rows"></tbody>
+        </table>
+      </div>
+      <p class="note">Demo data from data.js. Outreach you send and outcomes you record are saved in this browser only.</p>
+    </section>
   </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const data = window.RUNWAY_DATA || {};
+      const clients = data.clients || [];
+      const advisor = data.advisor || { name: "Your advisor", firm: "Your firm" };
+      const levelLabel = { high: "High", medium: "Medium", low: "Low" };
+      const STORE_KEY = "runway-results";
+
+      // ---------- Saved results (this browser only; data.js is never changed) ----------
+      // Shape: { c001: { channel, message, sentAt, outcome }, ... }
+      function loadSaved() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+        catch (e) { return {}; }
+      }
+      let saved = loadSaved();
+      function save() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (e) { /* storage blocked: keep in memory */ }
+      }
+
+      // ---------- Helpers ----------
+      function money(n) {
+        return Number(n || 0).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+      }
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text == null ? "" : String(text);
+        return div.innerHTML;
+      }
+      function daysSince(dateStr) {
+        const d = new Date(dateStr + "T00:00:00");
+        return Math.max(0, Math.round((new Date() - d) / 86400000));
+      }
+      function niceDate(iso) {
+        return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      }
+      function firstName(name) { return String(name).split(" ")[0]; }
+
+      // Combine data.js status with anything recorded on this page.
+      // Returns { sent: bool, outcome: "stayed" | "left" | "waiting" | null }
+      function resultFor(c) {
+        const r = saved[c.id];
+        if (r) return { sent: true, outcome: r.outcome || null, record: r };
+        if (c.status === "stayed") return { sent: true, outcome: "stayed", record: null };
+        if (c.status === "contacted") return { sent: true, outcome: "waiting", record: null };
+        return { sent: false, outcome: null, record: null };
+      }
+
+      // Starter message built from the suggested outreach in data.js
+      function draftMessage(c) {
+        return "Hi " + firstName(c.name) + ",\n\n" +
+          "I was looking over your plan and wanted to check in. I put together something I think could help with where things are right now.\n\n" +
+          "Would you have 15 minutes this week to walk through it? No pressure either way.\n\n" +
+          advisor.name + "\n" + advisor.firm;
+      }
+
+      // ---------- Pick a view ----------
+      const id = new URLSearchParams(window.location.search).get("id");
+      const client = clients.find(function (c) { return c.id === id; });
+
+      if (client) {
+        showClient(client);
+      } else {
+        showOverview();
+      }
+
+      // ===================== View 1: one client =====================
+      function showClient(c) {
+        document.getElementById("client-view").classList.remove("hidden");
+        document.title = "Reach out to " + c.name + " · Runway";
+
+        const form = document.getElementById("outreach-form");
+        const message = document.getElementById("message");
+        document.getElementById("suggestion").textContent = c.suggestedOutreach;
+
+        // Client summary
+        const before = c.monthlyContribution.before;
+        const now = c.monthlyContribution.now;
+        const signals = c.signals.length
+          ? "<ul class=\"signals\">" + c.signals.map(function (s) { return "<li>" + escapeHtml(s) + "</li>"; }).join("") + "</ul>"
+          : "<p class=\"muted\">No warning signs right now.</p>";
+
+        document.getElementById("client-summary").innerHTML =
+          '<div class="client-head">' +
+            "<h2>" + escapeHtml(c.name) + "</h2>" +
+            '<span class="muted">' + escapeHtml(c.age) + "</span>" +
+            '<span class="badge badge-' + escapeHtml(c.riskLevel) + '">' + (levelLabel[c.riskLevel] || "") + " · " + escapeHtml(c.riskScore) + "</span>" +
+          "</div>" +
+          '<dl class="facts">' +
+            "<div><dt>Account value</dt><dd>" + money(c.accountValue) + "</dd></div>" +
+            "<div><dt>Monthly contribution</dt><dd" + (now < before ? ' class="dropped"' : "") + ">" +
+              (before === now ? money(now) : money(before) + " → " + money(now)) + "</dd></div>" +
+            "<div><dt>Last login</dt><dd>" + daysSince(c.lastLogin) + " days ago</dd></div>" +
+            "<div><dt>Client since</dt><dd>" + niceDate(c.clientSince + "T00:00:00") + "</dd></div>" +
+          "</dl>" +
+          '<p class="panel-label">Why Runway flagged them</p>' + signals;
+
+        function render() {
+          const res = resultFor(c);
+          const rec = res.record;
+
+          // Message box: editable until sent, then locked showing what was sent
+          if (res.sent) {
+            message.value = rec ? rec.message : "Sent before Runway started tracking messages.";
+            message.readOnly = true;
+            form.querySelectorAll("input[name=channel]").forEach(function (r) {
+              r.disabled = true;
+              if (rec) r.checked = r.value === rec.channel;
+            });
+            document.getElementById("form-actions").classList.add("hidden");
+            document.getElementById("sent-banner").innerHTML =
+              '<div class="banner banner-sent">Outreach sent' +
+              (rec ? " by " + escapeHtml(rec.channel.toLowerCase()) + " on " + niceDate(rec.sentAt) : "") + ".</div>";
+          } else {
+            if (!message.value) message.value = draftMessage(c);
+            message.readOnly = false;
+            document.getElementById("form-actions").classList.remove("hidden");
+            document.getElementById("sent-banner").innerHTML = "";
+          }
+
+          // Outcome panel appears after sending
+          const outcomePanel = document.getElementById("outcome-panel");
+          outcomePanel.classList.toggle("hidden", !res.sent);
+          const banner = document.getElementById("outcome-banner");
+          if (res.outcome === "stayed") {
+            banner.innerHTML = '<div class="banner banner-kept">' + escapeHtml(firstName(c.name)) +
+              " stayed. That keeps " + money(c.accountValue) + " in assets with " + escapeHtml(advisor.firm) + ".</div>";
+          } else if (res.outcome === "left") {
+            banner.innerHTML = '<div class="banner banner-lost">' + escapeHtml(firstName(c.name)) +
+              " left. " + money(c.accountValue) + " in assets lost.</div>";
+          } else if (res.outcome === "waiting") {
+            banner.innerHTML = '<div class="banner banner-wait">Waiting to hear back. Follow up in a few days if there\'s no reply.</div>';
+          } else {
+            banner.innerHTML = "";
+          }
+          document.querySelectorAll("[data-outcome]").forEach(function (b) {
+            const on = b.dataset.outcome === res.outcome;
+            b.classList.toggle("btn-primary", on);
+            b.classList.toggle("btn-secondary", !on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+
+          // Timeline
+          const steps = [
+            { cls: "done", title: "Flagged as " + (levelLabel[c.riskLevel] || "").toLowerCase() + " risk", sub: c.signals[0] || "Routine check-in" },
+            res.sent
+              ? { cls: "done", title: "Outreach sent", sub: rec ? rec.channel + " · " + niceDate(rec.sentAt) : "Before Runway tracked messages" }
+              : { cls: "todo", title: "Send outreach", sub: "Not sent yet" },
+            res.outcome === "stayed" ? { cls: "kept", title: "Client stayed", sub: money(c.accountValue) + " kept" }
+              : res.outcome === "left" ? { cls: "lost", title: "Client left", sub: money(c.accountValue) + " lost" }
+              : { cls: "todo", title: "Outcome", sub: res.sent ? "Waiting to hear back" : "After outreach" }
+          ];
+          document.getElementById("timeline").innerHTML = steps.map(function (s) {
+            return '<li class="' + s.cls + '"><strong>' + escapeHtml(s.title) + "</strong><small>" + escapeHtml(s.sub) + "</small></li>";
+          }).join("");
+        }
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const text = message.value.trim();
+          if (!text) { message.focus(); return; }
+          saved[c.id] = {
+            channel: form.querySelector("input[name=channel]:checked").value,
+            message: text,
+            sentAt: new Date().toISOString(),
+            outcome: "waiting"
+          };
+          save();
+          render();
+        });
+
+        document.getElementById("reset-msg").addEventListener("click", function () {
+          message.value = draftMessage(c);
+          message.focus();
+        });
+
+        document.getElementById("outcome-btns").addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-outcome]");
+          if (!btn) return;
+          if (!saved[c.id]) {
+            // Client was contacted before Runway tracked it (status from data.js)
+            saved[c.id] = { channel: "Email", message: "Sent before Runway started tracking messages.", sentAt: c.lastMeeting + "T12:00:00", outcome: null };
+          }
+          saved[c.id].outcome = btn.dataset.outcome;
+          save();
+          render();
+        });
+
+        render();
+      }
+
+      // ===================== View 2: overview =====================
+      function showOverview() {
+        document.getElementById("overview").classList.remove("hidden");
+
+        const atRisk = clients.filter(function (c) { return c.riskLevel === "high" || c.riskLevel === "medium"; });
+        const rows = clients
+          .map(function (c) { return { c: c, r: resultFor(c) }; })
+          .filter(function (x) { return x.r.sent || x.c.riskLevel !== "low"; })
+          .sort(function (a, b) { return b.c.riskScore - a.c.riskScore; });
+
+        const sent = rows.filter(function (x) { return x.r.sent; });
+        const kept = sent.filter(function (x) { return x.r.outcome === "stayed"; });
+        const decided = sent.filter(function (x) { return x.r.outcome === "stayed" || x.r.outcome === "left"; });
+        const todo = atRisk.filter(function (c) { return !resultFor(c).sent; });
+
+        document.getElementById("t-sent").textContent = sent.length;
+        document.getElementById("t-kept").textContent = kept.length;
+        document.getElementById("t-rate").textContent = decided.length
+          ? Math.round((kept.length / decided.length) * 100) + "% of clients with an outcome"
+          : "No outcomes recorded yet";
+        document.getElementById("t-value").textContent = money(kept.reduce(function (s, x) { return s + x.c.accountValue; }, 0));
+        document.getElementById("t-todo").textContent = todo.length;
+
+        const outcomeText = { stayed: ["Stayed", "pill-kept"], left: ["Left", "pill-lost"], waiting: ["Waiting", "pill-sent"] };
+
+        document.getElementById("result-rows").innerHTML = rows.map(function (x) {
+          const c = x.c, r = x.r;
+          const o = outcomeText[r.outcome] || ["—", ""];
+          return "<tr>" +
+            '<td data-label="Client"><strong>' + escapeHtml(c.name) + '</strong> <span class="muted">' + escapeHtml(c.age) + "</span></td>" +
+            '<td data-label="Risk"><span class="badge badge-' + escapeHtml(c.riskLevel) + '">' + (levelLabel[c.riskLevel] || "") + " · " + escapeHtml(c.riskScore) + "</span></td>" +
+            '<td data-label="Outreach">' + (r.sent
+              ? (r.record ? escapeHtml(r.record.channel) + " · " + niceDate(r.record.sentAt) : "Sent")
+              : '<span class="muted">Not sent</span>') + "</td>" +
+            '<td data-label="Outcome"><span class="pill ' + o[1] + '">' + o[0] + "</span></td>" +
+            '<td class="action"><a class="btn ' + (r.sent ? "btn-secondary" : "btn-primary") + ' btn-small" href="result.html?id=' +
+              encodeURIComponent(c.id) + '">' + (r.sent ? "View" : "Reach out") + "</a></td>" +
+          "</tr>";
+        }).join("");
+      }
+    });
+  </script>
 </body>
 </html>
